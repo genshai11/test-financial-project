@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users: only owner can read/write their own profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Accounts: only owner can CRUD their accounts
+    match /accounts/{accountId} {
+      allow read, write: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Transactions: only owner can CRUD
+    match /transactions/{transactionId} {
+      allow read, write: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Budgets: only owner can CRUD
+    match /budgets/{budgetId} {
+      allow read, write: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Budget Allocations: only owner can CRUD
+    match /budgetAllocations/{allocationId} {
+      allow read, write: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+  }
+}
